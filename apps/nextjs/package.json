@@ -13,7 +13,7 @@
     "sync:vinext-wrangler": "node ./scripts/sync-vinext-wrangler.mjs",
     "deploy:cloudflare": "pnpm deploy:cloudflare:production",
     "deploy:cloudflare:staging": "pnpm build:vinext && pnpm with-env wrangler deploy -c dist/server/wrangler.json --env staging",
-    "deploy:cloudflare:production": "pnpm build:vinext && pnpm with-env wrangler deploy -c dist/server/wrangler.json",
+    "deploy:cloudflare:production": "forge deploy create production --platform cloudflare-workers --wait",
     "format": "biome check .",
     "lint": "oxlint .",
     "test": "vitest run --config vitest.src.config.ts && vitest run --config vitest.worker.config.ts",

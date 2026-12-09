@@ -6,3 +6,30 @@ db:
   # No --force: additive changes apply non-interactively, but any data-loss
   # statement halts for human review instead of truncating prod.
   migrate: pnpm --filter @sortey/db exec drizzle-kit push
+
+stages:
+  - name: production
+    url: https://sortey.app
+    targets:
+      - name: worker
+        platform: cloudflare-workers
+        nodeId: 9e73e056-399b-4900-9b10-6ede023f2adc
+        config:
+          workerName: sortey-app
+          appDir: deploy/cloudflare
+          buildCommand: bash build.sh primary
+          deployTool: cf
+          skipStageBindings: true
+          routes: []
+          healthCheckUrl: https://sortey.app/api/health/ready
+      - name: one-box
+        platform: cloudflare-workers
+        nodeId: 9e73e056-399b-4900-9b10-6ede023f2adc
+        config:
+          workerName: trip-onebox
+          appDir: deploy/cloudflare
+          buildCommand: bash build.sh one-box
+          deployTool: cf
+          skipStageBindings: true
+          routes: []
+          healthCheckUrl: https://sortey.app/api/health/ready

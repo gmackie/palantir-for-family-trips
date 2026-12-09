@@ -1,0 +1,11 @@
+{
+  "name": "@trip/cloudflare-deploy",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "cf": "1.0.0",
+    "node": "24.22.0",
+    "pnpm": "10.32.1",
+    "wrangler": "4.172.1"
+  }
+}
