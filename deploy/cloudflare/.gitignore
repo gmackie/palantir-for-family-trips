@@ -1,0 +1,4 @@
+/.cloudflare/
+/.generated/
+/node_modules/
+!package-lock.json
