@@ -2,10 +2,10 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
-profile="${1:?expected primary or one-box}"
+profile="${1:?expected primary, one-box, or beta}"
 case "$profile" in
-  primary|one-box) ;;
-  *) echo "Expected primary or one-box" >&2; exit 64 ;;
+  primary|one-box|beta) ;;
+  *) echo "Expected primary, one-box, or beta" >&2; exit 64 ;;
 esac
 
 npm ci --no-audit --no-fund
