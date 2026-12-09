@@ -1,16 +1,22 @@
 # Legacy host redirects
 
-`sortie.gmac.io` (Worker `sortie-gmac-io`) and `trip.gmac.io` (Worker `trip-gmac-io`) served
-pre-rebrand builds of this app. Both Workers now run `worker.js`, which redirects every request
-to the same path and query on `https://sortey.app` (301 for GET/HEAD, 308 for other methods).
+The `sortie-gmac-io` Worker serves `sortie.gmac.io` and `www.sortey.app`. The `trip-gmac-io`
+Worker serves `trip.gmac.io`. Both run `worker.js`, which redirects to the same path and query
+on `https://sortey.app` (301 for GET/HEAD, 308 for other methods).
 
-This directory is outside the pnpm workspace on purpose: it has no dependencies.
+From this directory, install the pinned Cloudflare CLI in the parent deploy package and check both
+Workers before publishing the reviewed revision.
 
 ```sh
-npx wrangler deploy -c deploy/cloudflare/legacy-redirects/wrangler.sortie.jsonc
-npx wrangler deploy -c deploy/cloudflare/legacy-redirects/wrangler.trip.jsonc
-node --test deploy/cloudflare/legacy-redirects/worker.test.js
+npm --prefix .. ci --no-audit --no-fund
+test -e node_modules || ln -s ../node_modules node_modules
+export PATH="$PWD/../node_modules/.bin:$PATH"
+node --test worker.test.js
+cf deploy --mode sortie --dry-run --no-provision
+cf deploy --mode trip --dry-run --no-provision
+cf deploy --mode sortie --no-provision
+cf deploy --mode trip --no-provision
 ```
 
-The deploy also clears the old `sortie-gmac-io` five-minute cron; `sortey-app` runs the same cron.
-Rollback: `npx wrangler rollback <version-id> --name <worker>` using the version IDs on SORTEY-31.
+The redirect Workers have no schedules. `sortey-app` runs the five-minute cron. To roll back,
+restore the preceding version of the affected Worker in Cloudflare's deployment history.
