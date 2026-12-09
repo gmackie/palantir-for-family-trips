@@ -33,3 +33,16 @@ stages:
           skipStageBindings: true
           routes: []
           healthCheckUrl: https://sortey.app/api/health/ready
+  - name: beta
+    targets:
+      - name: worker
+        platform: cloudflare-workers
+        nodeId: 49db79fe-2dc1-4be4-97d7-05ffd56df7d0
+        config:
+          workerName: trip-beta
+          appDir: deploy/cloudflare
+          buildCommand: bash build.sh beta
+          deployTool: cf
+          skipStageBindings: true
+          routes: []
+          healthCheckUrl: https://trip-beta.gmac.workers.dev/api/health/ready

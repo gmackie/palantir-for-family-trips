@@ -15,8 +15,14 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL(".", import.meta.url));
 const app = resolve(root, "../../apps/nextjs");
 const profile = process.argv[2];
-if (!["primary", "one-box"].includes(profile)) {
-  throw new Error("Expected primary or one-box");
+const workerNames = new Map([
+  ["primary", "sortey-app"],
+  ["one-box", "trip-onebox"],
+  ["beta", "trip-beta"],
+]);
+const workerName = workerNames.get(profile);
+if (!workerName) {
+  throw new Error("Expected primary, one-box, or beta");
 }
 const buildManifest = join(app, ".wrangler/deploy/config.json");
 const { configPath } = JSON.parse(readFileSync(buildManifest, "utf8"));
@@ -38,14 +44,17 @@ config.main = relativeToUpload(config.main);
 config.assets.directory = relativeToUpload(config.assets.directory);
 config.workers_dev = true;
 config.preview_urls = true;
-if (profile === "one-box") config.name = "trip-onebox";
+config.name = workerName;
 // ForgeGraph's traffic router owns sortey.app.
 delete config.routes;
 config.d1_databases = [
   {
     binding: "DB",
-    database_name: "fg-trip-production",
-    database_id: "4607f955-50ac-436b-82b0-cd3c792a4302",
+    database_name: profile === "beta" ? "fg-trip-beta" : "fg-trip-production",
+    database_id:
+      profile === "beta"
+        ? "d133795d-334b-4777-b064-1d21578d3bda"
+        : "4607f955-50ac-436b-82b0-cd3c792a4302",
   },
 ];
 for (const key of [
